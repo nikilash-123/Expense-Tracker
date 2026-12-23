@@ -1,0 +1,9 @@
+
+services:
+  expense-tracker:
+    build: .
+    image: expense-tracker:2.0
+    container_name: expense-app
+    ports:
+      - "5000:5000"
+    restart: unless-stopped
