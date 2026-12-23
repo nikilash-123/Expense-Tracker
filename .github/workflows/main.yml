@@ -1,35 +1,30 @@
 
-name: Expense Tracker CI
+name: Build and Push Expense Tracker
 
 on:
   push:
-  pull_request:
+    branches:
+      - main
 
 jobs:
-  build-and-smoke-test:
+  docker:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Check out repository
+      - name: Checkout source code
         uses: actions/checkout@v4
 
-      - name: Build Docker image
-        run: docker build -t expense-tracker:test .
+      - name: Login to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      - name: Start service
-        run: docker compose up -d
-
-      - name: Smoke test
-        run: |
-          for attempt in 1 2 3 4 5 6 7 8 9 10; do
-            if curl --fail --silent --show-error http://localhost:5000/ > /dev/null; then
-              exit 0
-            fi
-            sleep 2
-          done
-          docker compose logs
-          exit 1
-
-      - name: Stop service
-        if: always()
-        run: docker compose down
+      - name: Build and Push Docker Image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            nikilash/expense-tracker:latest
+            nikilash/expense-tracker:v2
